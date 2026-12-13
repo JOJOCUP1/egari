@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="ka">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>egari — უძრავი ქონების სქრეიფერი</title>
+<meta name="description" content="egari — ავტომატური სქრეიფერი myhome.ge და ss.ge-სთვის. მონაცემები Excel-ში ერთი დაწკაპუნებით.">
+<link rel="stylesheet" href="egari.css">
+<style>
+/* ── Hero ── */
+.hero { min-height:100vh;display:flex;align-items:center;justify-content:center;text-align:center;position:relative;overflow:hidden;padding:100px 20px 60px; }
+.hero-badge { display:inline-flex;align-items:center;gap:8px;padding:6px 14px;border-radius:100px;background:var(--accent-dim);border:1px solid rgba(198,255,0,.2);font-size:12px;font-weight:700;color:var(--accent);letter-spacing:.04em;text-transform:uppercase;margin-bottom:28px; }
+.hero-badge-dot { width:6px;height:6px;background:var(--accent);border-radius:50%;animation:pulse 1.5s infinite; }
+@keyframes pulse { 0%,100%{opacity:1;transform:scale(1)}50%{opacity:.3;transform:scale(.5)} }
+.hero h1 { font-family:'Syne',sans-serif;font-weight:900;font-size:clamp(48px,8vw,96px);letter-spacing:-.04em;line-height:.95;margin-bottom:24px; }
+.hero h1 em { font-style:normal;color:var(--accent); }
+.hero-sub { font-size:18px;color:var(--text2);max-width:540px;margin:0 auto 40px;line-height:1.6; }
+.hero-actions { display:flex;gap:12px;justify-content:center;flex-wrap:wrap; }
+.hero-note { font-size:12px;color:var(--muted);margin-top:14px; }
+.hero-scroll { position:absolute;bottom:32px;left:50%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:8px;color:var(--muted);font-size:11px;letter-spacing:.08em;text-transform:uppercase; }
+.scroll-line { width:1px;height:40px;background:linear-gradient(to bottom,var(--accent),transparent);animation:scrollAnim 1.8s ease-in-out infinite; }
+@keyframes scrollAnim { 0%,100%{transform:scaleY(1);opacity:1}50%{transform:scaleY(.4);opacity:.4} }
+
+/* ── Egari origin block ── */
+.origin-block { padding:80px 20px;max-width:900px;margin:0 auto; }
+.origin-card { background:linear-gradient(135deg,rgba(198,255,0,.05) 0%,rgba(64,112,255,.05) 100%);border:1px solid rgba(198,255,0,.15);border-radius:24px;padding:48px;position:relative;overflow:hidden; }
+.origin-card::before { content:'';position:absolute;top:-60px;right:-60px;width:240px;height:240px;background:radial-gradient(circle,rgba(198,255,0,.08) 0%,transparent 70%);pointer-events:none; }
+.origin-title { font-family:'Syne',sans-serif;font-weight:900;font-size:32px;letter-spacing:-.03em;margin-bottom:16px; }
+.origin-title em { color:var(--accent);font-style:normal; }
+.origin-text { color:var(--text2);line-height:1.7;font-size:15px;max-width:580px;margin-bottom:32px; }
+.origin-ext { display:inline-flex;align-items:center;gap:12px;padding:14px 20px;background:var(--surface);border:1px solid var(--border2);border-radius:14px;text-decoration:none;color:var(--text);transition:all .2s; }
+.origin-ext:hover { border-color:var(--accent);background:var(--accent-dim); }
+.origin-ext-icon { width:36px;height:36px;background:var(--surface3);border-radius:9px;display:flex;align-items:center;justify-content:center;flex-shrink:0; }
+.origin-ext-label { font-size:11px;color:var(--muted);margin-bottom:2px; }
+.origin-ext-name { font-weight:700;font-size:14px; }
+.ext-rating { display:flex;gap:2px;margin-top:3px;color:var(--amber);font-size:11px; }
+
+/* ── Features ── */
+.features { padding:80px 20px;max-width:1100px;margin:0 auto; }
+.features-grid { display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:20px;margin-top:40px; }
+.feat-card { background:var(--surface);border:1px solid var(--border);border-radius:20px;padding:28px;transition:border-color .2s,transform .2s; }
+.feat-card:hover { border-color:var(--border2);transform:translateY(-3px); }
+.feat-icon { width:44px;height:44px;border-radius:12px;display:flex;align-items:center;justify-content:center;margin-bottom:18px;font-size:22px; }
+.feat-icon.green { background:var(--accent-dim); }
+.feat-icon.blue { background:var(--blue-dim); }
+.feat-icon.purple { background:rgba(139,92,246,.1); }
+.feat-icon.amber { background:rgba(245,158,11,.1); }
+.feat-title { font-family:'Syne',sans-serif;font-weight:700;font-size:16px;letter-spacing:-.02em;margin-bottom:10px; }
+.feat-text { font-size:13.5px;color:var(--text2);line-height:1.6; }
+
+/* ── How it works ── */
+.how { padding:80px 20px;max-width:900px;margin:0 auto;text-align:center; }
+.steps { display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:24px;margin-top:48px; }
+.step { position:relative; }
+.step-num { width:44px;height:44px;border-radius:50%;background:var(--accent-dim);border:1px solid rgba(198,255,0,.25);display:flex;align-items:center;justify-content:center;font-family:'Syne',sans-serif;font-weight:900;font-size:16px;color:var(--accent);margin:0 auto 16px; }
+.step-title { font-family:'Syne',sans-serif;font-weight:700;font-size:15px;letter-spacing:-.02em;margin-bottom:8px; }
+.step-text { font-size:13px;color:var(--text2);line-height:1.6; }
+.step::after { content:'→';position:absolute;top:12px;right:-12px;color:var(--muted);font-size:18px; }
+.step:last-child::after { display:none; }
+
+/* ── Pricing ── */
+.pricing { padding:80px 20px;max-width:900px;margin:0 auto;text-align:center; }
+.pricing-grid { display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:20px;margin-top:48px; }
+.plan-card { background:var(--surface);border:1px solid var(--border);border-radius:20px;padding:32px;text-align:left;transition:all .2s;position:relative; }
+.plan-card.popular { border-color:rgba(198,255,0,.35);background:linear-gradient(135deg,rgba(198,255,0,.04) 0%,transparent 60%); }
+.plan-pop-badge { position:absolute;top:-10px;left:50%;transform:translateX(-50%);background:var(--accent);color:#07090e;font-size:11px;font-weight:700;padding:3px 12px;border-radius:100px;white-space:nowrap; }
+.plan-name { font-family:'Syne',sans-serif;font-weight:900;font-size:20px;letter-spacing:-.03em;margin-bottom:4px; }
+.plan-price { font-family:'Syne',sans-serif;font-weight:900;font-size:40px;letter-spacing:-.04em;margin:16px 0 4px; }
+.plan-price span { font-size:16px;font-weight:500;color:var(--text2);font-family:'Instrument Sans',sans-serif; }
+.plan-period { font-size:13px;color:var(--muted);margin-bottom:24px; }
+.plan-feats { list-style:none;space-y:8px;margin-bottom:28px; }
+.plan-feats li { display:flex;align-items:center;gap:9px;font-size:13.5px;padding:5px 0; }
+.plan-feats .chk { width:18px;height:18px;background:var(--accent-dim);border-radius:50%;display:flex;align-items:center;justify-content:center;color:var(--accent);font-size:10px;flex-shrink:0; }
+.plan-feats .x { width:18px;height:18px;background:var(--surface3);border-radius:50%;display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:10px;flex-shrink:0; }
+
+/* ── Section heading ── */
+.sec-hd { text-align:center;margin-bottom:12px; }
+.sec-hd h2 { font-family:'Syne',sans-serif;font-weight:900;font-size:clamp(28px,4vw,44px);letter-spacing:-.04em; }
+.sec-hd h2 em { color:var(--accent);font-style:normal; }
+.sec-hd p { color:var(--text2);font-size:16px;margin-top:12px;max-width:480px;margin-left:auto;margin-right:auto; }
+
+/* ── Footer ── */
+footer { border-top:1px solid var(--border);padding:32px 20px;max-width:1100px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:16px; }
+footer p { font-size:12.5px;color:var(--muted); }
+footer a { color:var(--text2);text-decoration:none;font-size:12.5px; }
+footer a:hover { color:var(--accent); }
+
+/* ── Demo screenshots mockup ── */
+.demo-mockup { max-width:900px;margin:40px auto 0;border-radius:20px;overflow:hidden;border:1px solid var(--border2);box-shadow:0 32px 80px rgba(0,0,0,.5); }
+.mock-bar { background:var(--surface);padding:12px 18px;display:flex;align-items:center;gap:8px;border-bottom:1px solid var(--border); }
+.mock-dot { width:10px;height:10px;border-radius:50%; }
+.mock-url { flex:1;background:var(--surface2);border-radius:6px;padding:5px 12px;font-size:12px;color:var(--muted);margin-left:8px; }
+.mock-body { background:var(--surface2);padding:24px;font-size:13px;color:var(--text2);line-height:1.8; }
+.mock-row { display:flex;gap:12px;align-items:center;padding:8px 12px;background:var(--surface);border-radius:10px;margin-bottom:8px; }
+.mock-price { color:var(--accent);font-weight:700;font-family:'Syne',sans-serif;font-size:15px; }
+.mock-addr { flex:1; }
+.mock-badge { background:var(--accent-dim);color:var(--accent);font-size:10px;font-weight:700;padding:2px 8px;border-radius:100px;border:1px solid rgba(198,255,0,.2); }
+</style>
+</head>
+<body>
+
+<!-- Nav -->
+<nav class="top-nav">
+  <a href="index.html" class="logo">
+    <div class="logo-icon">
+      <svg viewBox="0 0 24 24" fill="none" stroke="#07090e" stroke-width="2.5">
+        <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/>
+      </svg>
+    </div>
+    <div>
+      <div class="logo-text"><em>Scarpi</em></div>
+      <div class="logo-sub">real estate scraper</div>
+    </div>
+  </a>
+  <div class="nav-right">
+    <a href="#pricing" class="btn btn-ghost btn-sm">ტარიფები</a>
+    <a href="login.html" class="btn btn-ghost btn-sm">შესვლა</a>
+    <a href="register.html" class="btn btn-accent btn-sm">დაწყება</a>
+  </div>
+</nav>
+
+<!-- Hero -->
+<section class="hero">
+  <div class="orb orb-green" style="width:700px;height:700px;top:-200px;left:50%;transform:translateX(-50%);"></div>
+  <div class="grid-bg"></div>
+  <div style="position:relative;z-index:1">
+    <div class="reveal">
+      <div class="hero-badge">
+        <div class="hero-badge-dot"></div>
+        egari extension-ის ვებ ვერსია
+      </div>
+    </div>
+    <h1 class="reveal" style="transition-delay:.1s">
+      მოიპოვე<br><em>უძრავი ქონება</em><br>ავტომატურად
+    </h1>
+    <p class="hero-sub reveal" style="transition-delay:.2s">
+      egari სქრეიფავს myhome.ge და ss.ge-ს, ანალიზებს განცხადებებს და ექსპორტავს Excel-ში. ის, რასაც egari extension აკეთებდა — ახლა ბრაუზერის გარეშეც.
+    </p>
+    <div class="hero-actions reveal" style="transition-delay:.3s">
+      <a href="register.html" class="btn btn-accent btn-lg">14 დღე უფასოდ →</a>
+      <a href="login.html" class="btn btn-ghost btn-lg">შესვლა</a>
+    </div>
+    <p class="hero-note reveal" style="transition-delay:.4s">საბანკო ბარათი არ სჭირდება სატესტო პერიოდში</p>
+
+    <!-- Demo mockup -->
+    <div class="demo-mockup reveal" style="transition-delay:.5s">
+      <div class="mock-bar">
+        <div class="mock-dot" style="background:#ef4444"></div>
+        <div class="mock-dot" style="background:#f59e0b"></div>
+        <div class="mock-dot" style="background:#22c55e"></div>
+        <div class="mock-url">egari.ge/dashboard</div>
+      </div>
+      <div class="mock-body">
+        <div class="mock-row">
+          <div class="mock-price">145,000 $</div>
+          <div class="mock-addr">ვაკე, ილია ჭავჭავაძის გამზირი 47 · 3 ოთახი · 87 კვ.მ</div>
+          <div class="mock-badge">myhome.ge</div>
+        </div>
+        <div class="mock-row">
+          <div class="mock-price">89,500 $</div>
+          <div class="mock-addr">საბურთალო, ვაჟა-ფშაველა 12 · 2 ოთახი · 65 კვ.მ</div>
+          <div class="mock-badge">ss.ge</div>
+        </div>
+        <div class="mock-row">
+          <div class="mock-price">210,000 $</div>
+          <div class="mock-addr">ისანი, ავლაბარი 8 · 4 ოთახი · 120 კვ.მ</div>
+          <div class="mock-badge">myhome.ge</div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="hero-scroll">
+    <div class="scroll-line"></div>
+    <span>გადახე</span>
+  </div>
+</section>
+
+<!-- Egari origin -->
+<section class="origin-block">
+  <div class="origin-card reveal">
+    <div class="s-label">egari-ს ისტორია</div>
+    <div class="origin-title">დაიწყო Chrome <em>Extension</em>-ით</div>
+    <p class="origin-text">
+      egari იყო Chrome გაფართოება, რომელიც ავტომატურად ასქრეიფავდა myhome.ge-ს და ss.ge-ს. ათასობით მომხმარებელი იყენებდა მას. ეს ვებ პლატფორმა კი ამ extension-ის ევოლუციაა — ახლა browser-ის გარეშეც, ნებისმიერი მოწყობილობიდან.
+    </p>
+    <div style="display:flex;gap:12px;flex-wrap:wrap;align-items:center">
+      <a href="https://chromewebstore.google.com/detail/egari/cdpfhkcieanmdhaphnbakeefajlfpapa" target="_blank" class="origin-ext">
+        <div class="origin-ext-icon">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2">
+            <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2z"/><circle cx="12" cy="12" r="4"/>
+          </svg>
+        </div>
+        <div>
+          <div class="origin-ext-label">Chrome Web Store</div>
+          <div class="origin-ext-name">egari Extension</div>
+          <div class="ext-rating">★★★★★ <span style="color:var(--muted);margin-left:4px">by Akaki Gogokhia</span></div>
+        </div>
+      </a>
+      <a href="register.html" class="btn btn-outline">ვებ ვერსიაში გადასვლა</a>
+    </div>
+  </div>
+</section>
+
+<!-- Features -->
+<section class="features">
+  <div class="sec-hd reveal">
+    <div class="s-label">შესაძლებლობები</div>
+    <h2>ყველაფერი <em>ერთ ადგილას</em></h2>
+    <p>egari ასრულებს ყველა სამუშაოს — შენ მხოლოდ შედეგი გჭირდება</p>
+  </div>
+  <div class="features-grid">
+    <div class="feat-card reveal">
+      <div class="feat-icon green">🔍</div>
+      <div class="feat-title">რეალური სქრეიფინგი</div>
+      <p class="feat-text">backend სქრეიფავს myhome.ge და ss.ge-ს პირდაპირ. ყველა მონაცემი — ფასი, ფართი, ოთახები, ტელეფონი — ამოიღება გვერდიდან.</p>
+    </div>
+    <div class="feat-card reveal">
+      <div class="feat-icon blue">📊</div>
+      <div class="feat-title">Excel ექსპორტი</div>
+      <p class="feat-text">შენახული განცხადებები ერთი კლიკით გადაიქცევა სრულ .xlsx ფაილად. egari extension-ის მთავარი ფუნქცია — ახლა ვებ-ში.</p>
+    </div>
+    <div class="feat-card reveal">
+      <div class="feat-icon purple">⚡</div>
+      <div class="feat-title">სწრაფი backend</div>
+      <p class="feat-text">Node.js სერვერი ასქრეიფავს გვერდს წამებში. CORS-ის პრობლემა გვერდს ავლის — სქრეიფინგი სერვერის მხარიდან ხდება.</p>
+    </div>
+    <div class="feat-card reveal">
+      <div class="feat-icon amber">🔒</div>
+      <div class="feat-title">პირადი კოლექცია</div>
+      <p class="feat-text">შეინახე, სორტირე, წაშალე განცხადებები. თითოეული მომხმარებლის მონაცემი ცალ-ცალკე ინახება.</p>
+    </div>
+    <div class="feat-card reveal">
+      <div class="feat-icon green">📱</div>
+      <div class="feat-title">ნებისმიერი მოწყობილობა</div>
+      <p class="feat-text">Chrome extension-ისგან განსხვავებით, egari ვებ ვერსია მუშაობს ტელეფონიდანაც, ტაბლეტიდანაც.</p>
+    </div>
+    <div class="feat-card reveal">
+      <div class="feat-icon blue">🔄</div>
+      <div class="feat-title">ოფლაინ რეჟიმი</div>
+      <p class="feat-text">backend გამორთულია? პრობლემა არ არის — localStorage-ი ინახავს მონაცემებს და სისტემა კვლავ მუშაობს.</p>
+    </div>
+  </div>
+</section>
+
+<!-- How it works -->
+<section class="how">
+  <div class="sec-hd reveal">
+    <div class="s-label">როგორ მუშაობს</div>
+    <h2>3 <em>ნაბიჯი</em></h2>
+  </div>
+  <div class="steps">
+    <div class="step reveal">
+      <div class="step-num">1</div>
+      <div class="step-title">ბმული</div>
+      <p class="step-text">დააკოპირე myhome.ge ან ss.ge-ს განცხადების ბმული</p>
+    </div>
+    <div class="step reveal" style="transition-delay:.1s">
+      <div class="step-num">2</div>
+      <div class="step-title">სქრეიფი</div>
+      <p class="step-text">egari backend ასქრეიფავს გვერდს და ამოიღებს ყველა მონაცემს</p>
+    </div>
+    <div class="step reveal" style="transition-delay:.2s">
+      <div class="step-num">3</div>
+      <div class="step-title">შენახვა / Excel</div>
+      <p class="step-text">შეინახე კოლექციაში და ექსპორტირე .xlsx ფაილში</p>
+    </div>
+  </div>
+</section>
+
+<!-- Pricing -->
+<section class="pricing" id="pricing">
+  <div class="sec-hd reveal">
+    <div class="s-label">ფასები</div>
+    <h2><em>გამჭვირვალე</em> ტარიფები</h2>
+    <p>დაიწყე უფასოდ. გადახდა მხოლოდ მაშინ, როცა გინდა მეტი.</p>
+  </div>
+  <div class="pricing-grid">
+    <!-- Free -->
+    <div class="plan-card reveal">
+      <div class="plan-name">Free</div>
+      <div class="plan-price">₾0 <span>/თვე</span></div>
+      <div class="plan-period">სამუდამოდ უფასო</div>
+      <ul class="plan-feats">
+        <li><div class="chk">✓</div> 5 სქრეიფი/დღეში</li>
+        <li><div class="chk">✓</div> განცხადებების შენახვა</li>
+        <li><div class="chk">✓</div> myhome.ge + ss.ge</li>
+        <li><div class="x">✕</div> <span style="color:var(--muted)">Excel ექსპორტი</span></li>
+        <li><div class="x">✕</div> <span style="color:var(--muted)">API წვდომა</span></li>
+      </ul>
+      <a href="register.html" class="btn btn-ghost btn-full">დარეგისტრირდი</a>
+    </div>
+
+    <!-- Pro -->
+    <div class="plan-card popular reveal" style="transition-delay:.1s">
+      <div class="plan-pop-badge">🔥 პოპულარული</div>
+      <div class="plan-name">Pro</div>
+      <div class="plan-price">₾29 <span>/თვე</span></div>
+      <div class="plan-period">14 დღე უფასოდ · შემდეგ ₾29</div>
+      <ul class="plan-feats">
+        <li><div class="chk">✓</div> ულიმიტო სქრეიფი</li>
+        <li><div class="chk">✓</div> Excel ექსპორტი</li>
+        <li><div class="chk">✓</div> myhome.ge + ss.ge</li>
+        <li><div class="chk">✓</div> API წვდომა</li>
+        <li><div class="chk">✓</div> პრიორიტეტული მხარდაჭერა</li>
+      </ul>
+      <a href="register.html" class="btn btn-accent btn-full">14 დღე უფასოდ →</a>
+    </div>
+
+    <!-- Business -->
+    <div class="plan-card reveal" style="transition-delay:.2s">
+      <div class="plan-name">Business</div>
+      <div class="plan-price">₾89 <span>/თვე</span></div>
+      <div class="plan-period">სრული კომპლექტი</div>
+      <ul class="plan-feats">
+        <li><div class="chk">✓</div> ყველაფერი Pro-ში</li>
+        <li><div class="chk">✓</div> 5 მომხმარებელი</li>
+        <li><div class="chk">✓</div> Custom webhooks</li>
+        <li><div class="chk">✓</div> ბრენდული Excel ფაილი</li>
+        <li><div class="chk">✓</div> 24/7 მხარდაჭერა</li>
+      </ul>
+      <a href="register.html" class="btn btn-ghost btn-full">დაიწყე →</a>
+    </div>
+  </div>
+</section>
+
+<!-- Footer -->
+<div style="max-width:1100px;margin:0 auto">
+  <footer>
+    <div>
+      <a href="index.html" class="logo" style="margin-bottom:8px">
+        <div class="logo-icon" style="width:26px;height:26px;border-radius:7px">
+          <svg viewBox="0 0 24 24" fill="none" stroke="#07090e" stroke-width="2.5" style="width:14px;height:14px">
+            <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/>
+          </svg>
+        </div>
+        <span style="font-family:'Syne',sans-serif;font-weight:900;font-size:16px"><em style="color:var(--accent);font-style:normal">egari</em></span>
+      </a>
+      <p>© 2024 egari · by Akaki Gogokhia</p>
+    </div>
+    <div style="display:flex;gap:20px;flex-wrap:wrap">
+      <a href="login.html">შესვლა</a>
+      <a href="register.html">რეგისტრაცია</a>
+      <a href="#pricing">ფასები</a>
+      <a href="https://chromewebstore.google.com/detail/egari/cdpfhkcieanmdhaphnbakeefajlfpapa" target="_blank">Extension ↗</a>
+    </div>
+  </footer>
+</div>
+
+<script src="egari-core.js"></script>
+<script>
+  // If already logged in, show dashboard link
+  if (Auth.isLoggedIn()) {
+    const nav = document.querySelector('.nav-right');
+    if (nav) {
+      nav.innerHTML = `<a href="dashboard.html" class="btn btn-accent btn-sm">Dashboard →</a>`;
+    }
+  }
+</script>
+</body>
+</html>
