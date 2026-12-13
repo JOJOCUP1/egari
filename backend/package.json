@@ -1,0 +1,15 @@
+{
+  "name": "egari-backend",
+  "version": "2.0.0",
+  "description": "egari — Real estate scraper backend for myhome.ge & ss.ge",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "author": "Akaki Gogokhia",
+  "license": "MIT"
+}

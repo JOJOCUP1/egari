@@ -1,0 +1,740 @@
+<!DOCTYPE html>
+<html lang="ka">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>egari — Dashboard</title>
+<link rel="stylesheet" href="egari.css">
+<style>
+/* ── Layout ── */
+.app { display:grid;grid-template-columns:220px 1fr;min-height:100vh; }
+.sidebar { background:var(--surface);border-right:1px solid var(--border);padding:20px 0;position:sticky;top:0;height:100vh;overflow-y:auto;display:flex;flex-direction:column; }
+.sidebar-logo { padding:0 20px 24px;border-bottom:1px solid var(--border);margin-bottom:16px; }
+.nav-item { display:flex;align-items:center;gap:10px;padding:9px 20px;font-size:13.5px;font-weight:500;color:var(--text2);text-decoration:none;transition:all .15s;cursor:pointer;border:none;background:none;width:100%;text-align:left; }
+.nav-item:hover,.nav-item.active { color:var(--text);background:var(--surface2); }
+.nav-item.active { color:var(--accent); }
+.nav-item svg { width:16px;height:16px;flex-shrink:0; }
+.nav-sep { height:1px;background:var(--border);margin:12px 20px; }
+.nav-section { padding:6px 20px;font-size:10.5px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-top:8px; }
+.sidebar-bottom { margin-top:auto;padding:16px 20px;border-top:1px solid var(--border); }
+.user-pill { display:flex;align-items:center;gap:10px; }
+.user-av { width:32px;height:32px;border-radius:50%;background:linear-gradient(135deg,var(--accent),#4070ff);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px;color:#07090e;flex-shrink:0; }
+.user-name { font-size:13px;font-weight:600; }
+.user-plan { font-size:11px;color:var(--muted); }
+
+/* ── Main ── */
+.main { overflow-y:auto; }
+.top-bar { position:sticky;top:0;z-index:50;background:rgba(7,9,14,.9);backdrop-filter:blur(20px);border-bottom:1px solid var(--border);padding:0 28px;height:56px;display:flex;align-items:center;justify-content:space-between; }
+.top-bar-title { font-family:'Syne',sans-serif;font-weight:700;font-size:15px;letter-spacing:-.02em; }
+.content { padding:28px; }
+
+/* ── Scraper panel ── */
+.scraper-panel { background:linear-gradient(135deg,rgba(198,255,0,.04) 0%,rgba(64,112,255,.04) 100%);border:1px solid rgba(198,255,0,.15);border-radius:20px;padding:28px;margin-bottom:28px;position:relative;overflow:hidden; }
+.scraper-panel::before { content:'';position:absolute;top:-40px;right:-40px;width:200px;height:200px;background:radial-gradient(circle,rgba(198,255,0,.07) 0%,transparent 70%);pointer-events:none; }
+.scraper-title { font-family:'Syne',sans-serif;font-weight:900;font-size:18px;letter-spacing:-.03em;margin-bottom:6px; }
+.scraper-sub { font-size:13px;color:var(--text2);margin-bottom:20px; }
+.url-input-wrap { display:flex;gap:10px; }
+.url-input-wrap input { flex:1;padding:12px 16px;background:var(--surface);border:1px solid var(--border);border-radius:11px;color:var(--text);font-family:'Instrument Sans',sans-serif;font-size:14px;outline:none;transition:border-color .18s; }
+.url-input-wrap input:focus { border-color:rgba(198,255,0,.4);box-shadow:0 0 0 3px rgba(198,255,0,.06); }
+.url-input-wrap input::placeholder { color:var(--muted); }
+
+/* ── Scraped result ── */
+.result-card { background:var(--surface);border:1px solid var(--border2);border-radius:18px;padding:24px;margin-top:20px;display:none; }
+.result-card.show { display:block;animation:fadeIn .3s ease; }
+@keyframes fadeIn { from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)} }
+.result-grid { display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px;margin-bottom:20px; }
+.result-field { background:var(--surface2);border-radius:11px;padding:12px 14px; }
+.result-label { font-size:11px;color:var(--muted);margin-bottom:5px;letter-spacing:.02em; }
+.result-val { font-size:14px;font-weight:600;color:var(--text); }
+.result-val.price { color:var(--accent);font-family:'Syne',sans-serif;font-size:18px;font-weight:900; }
+.result-photo { width:100%;height:160px;object-fit:cover;border-radius:12px;margin-bottom:16px;display:none; }
+.result-photo.show { display:block; }
+.result-url { font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-bottom:16px; }
+.result-actions { display:flex;gap:10px; }
+
+/* ── Stats ── */
+.stats-row { display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:16px;margin-bottom:28px; }
+.stat-card { background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:20px; }
+.stat-num { font-family:'Syne',sans-serif;font-weight:900;font-size:28px;letter-spacing:-.04em;color:var(--text); }
+.stat-num.accent { color:var(--accent); }
+.stat-label { font-size:12px;color:var(--text2);margin-top:4px; }
+.stat-icon { font-size:22px;margin-bottom:10px; }
+
+/* ── Listings table ── */
+.listings-panel { background:var(--surface);border:1px solid var(--border);border-radius:20px;overflow:hidden; }
+.listings-hd { padding:18px 22px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap; }
+.listings-hd-left { display:flex;align-items:center;gap:10px; }
+.listings-hd-right { display:flex;gap:8px;align-items:center; }
+.search-input { padding:8px 14px;background:var(--surface2);border:1px solid var(--border);border-radius:9px;color:var(--text);font-family:'Instrument Sans',sans-serif;font-size:13px;outline:none;width:220px;transition:border-color .18s; }
+.search-input:focus { border-color:rgba(198,255,0,.3); }
+.search-input::placeholder { color:var(--muted); }
+.table-wrap { overflow-x:auto; }
+table { width:100%;border-collapse:collapse; }
+th { padding:11px 16px;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);text-align:left;border-bottom:1px solid var(--border);background:var(--surface2);white-space:nowrap; }
+td { padding:13px 16px;font-size:13.5px;border-bottom:1px solid var(--border);vertical-align:middle; }
+tr:last-child td { border-bottom:none; }
+tr:hover td { background:rgba(255,255,255,.02); }
+.td-price { color:var(--accent);font-weight:700;font-family:'Syne',sans-serif;font-size:15px; }
+.td-source { display:inline-flex;align-items:center;gap:4px;font-size:11px; }
+.td-actions { display:flex;gap:6px;align-items:center; }
+.empty-state { padding:60px 20px;text-align:center;color:var(--muted); }
+.empty-state .es-icon { font-size:40px;margin-bottom:12px; }
+.empty-state p { font-size:14px;max-width:320px;margin:0 auto;line-height:1.6; }
+
+/* ── Trial banner ── */
+.trial-banner { background:var(--accent-dim);border:1px solid rgba(198,255,0,.18);border-radius:14px;padding:14px 18px;margin-bottom:24px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap; }
+.trial-text { font-size:13.5px; }
+.trial-text strong { color:var(--accent); }
+
+/* ── Backend status ── */
+.be-status { display:flex;align-items:center;gap:8px;font-size:12px;color:var(--text2); }
+
+/* ── Mobile ── */
+@media (max-width:768px) {
+  .app { grid-template-columns:1fr; }
+  .sidebar { display:none; }
+  .content { padding:16px; }
+  .stats-row { grid-template-columns:1fr 1fr; }
+}
+</style>
+</head>
+<body>
+<div class="app">
+
+  <!-- Sidebar -->
+  <aside class="sidebar">
+    <div class="sidebar-logo">
+      <a href="index.html" style="display:flex;align-items:center;gap:9px;text-decoration:none;color:var(--text)">
+        <div style="width:30px;height:30px;border-radius:8px;background:linear-gradient(135deg,var(--accent),#8fff00);display:flex;align-items:center;justify-content:center">
+          <svg viewBox="0 0 24 24" fill="none" stroke="#07090e" stroke-width="2.5" style="width:15px;height:15px"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+        </div>
+        <span style="font-family:'Syne',sans-serif;font-weight:900;font-size:17px"><em style="color:var(--accent);font-style:normal">egari</em></span>
+      </a>
+    </div>
+
+    <div class="nav-section">მთავარი</div>
+    <button class="nav-item active" onclick="showTab('home')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+      Dashboard
+    </button>
+    <button class="nav-item" onclick="showTab('scraper')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+      სქრეიფერი
+    </button>
+    <button class="nav-item" onclick="showTab('listings')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
+      კოლექცია
+    </button>
+
+    <div class="nav-sep"></div>
+    <div class="nav-section">ანგარიში</div>
+    <button class="nav-item" onclick="showTab('payment')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="1" y="4" width="22" height="16" rx="2" ry="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>
+      გადახდა
+    </button>
+    <button class="nav-item" onclick="showTab('profile')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+      პროფილი
+    </button>
+    <a class="nav-item" href="https://chromewebstore.google.com/detail/egari/cdpfhkcieanmdhaphnbakeefajlfpapa" target="_blank">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+      Extension ↗
+    </a>
+
+    <div class="sidebar-bottom">
+      <div class="user-pill">
+        <div class="user-av" id="user-av">?</div>
+        <div>
+          <div class="user-name" id="user-name">—</div>
+          <div class="user-plan" id="user-plan">—</div>
+        </div>
+      </div>
+      <button class="nav-item" onclick="Auth.logout()" style="margin-top:8px;color:var(--red)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+        გამოსვლა
+      </button>
+    </div>
+  </aside>
+
+  <!-- Main -->
+  <div class="main">
+    <div class="top-bar">
+      <div class="top-bar-title" id="tab-title">Dashboard</div>
+      <div style="display:flex;align-items:center;gap:12px">
+        <div class="be-status">
+          <span id="backend-status" class="badge badge-muted">● შემოწმება...</span>
+        </div>
+        <button class="btn btn-accent btn-sm" onclick="doExport()">↓ Excel ექსპორტი</button>
+      </div>
+    </div>
+    <div class="content">
+
+      <!-- Trial banner -->
+      <div class="trial-banner" id="trial-banner" style="display:none">
+        <div class="trial-text">
+          🎉 <strong id="trial-days">14</strong> დღე Pro ტრაიელი დარჩა — <a href="#" onclick="showTab('payment')" style="color:var(--accent);text-decoration:none">გააგრძელე</a>
+        </div>
+        <button onclick="this.closest('.trial-banner').style.display='none'" style="background:none;border:none;color:var(--muted);cursor:pointer;font-size:16px">✕</button>
+      </div>
+
+      <!-- HOME TAB -->
+      <div id="tab-home">
+        <div class="stats-row">
+          <div class="stat-card">
+            <div class="stat-icon">🏠</div>
+            <div class="stat-num accent" id="stat-total">0</div>
+            <div class="stat-label">შენახული განცხადება</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon">📊</div>
+            <div class="stat-num" id="stat-exports">0</div>
+            <div class="stat-label">Excel ექსპორტი</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon">⏱</div>
+            <div class="stat-num" id="stat-trial">14</div>
+            <div class="stat-label">ტრაიელი დარჩა (დღე)</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon">🌐</div>
+            <div class="stat-num" id="stat-sources">0</div>
+            <div class="stat-label">საიტი</div>
+          </div>
+        </div>
+
+        <!-- Quick scrape -->
+        <div class="scraper-panel" style="margin-bottom:0">
+          <div class="s-label">სწრაფი სქრეიფი</div>
+          <div class="scraper-title">ბმული → მონაცემები → Excel</div>
+          <p class="scraper-sub">ჩასვი myhome.ge ან ss.ge-ს ბმული და egari backend ასქრეიფავს ყველა მონაცემს</p>
+          <div class="url-input-wrap">
+            <input type="url" id="quick-url" placeholder="https://myhome.ge/ka/listing/... ან https://ss.ge/...">
+            <button class="btn btn-accent" id="quick-btn" onclick="doQuickScrape()">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="width:14px;height:14px"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+              სქრეიფი
+            </button>
+          </div>
+          <div class="result-card" id="quick-result">
+            <img class="result-photo" id="res-photo" src="" alt="ფოტო">
+            <div class="result-url" id="res-url"></div>
+            <div class="result-grid">
+              <div class="result-field" style="grid-column:span 2">
+                <div class="result-label">ფასი</div>
+                <div class="result-val price" id="res-price">—</div>
+              </div>
+              <div class="result-field" style="grid-column:span 2">
+                <div class="result-label">მისამართი</div>
+                <div class="result-val" id="res-address">—</div>
+              </div>
+              <div class="result-field">
+                <div class="result-label">ფართი</div>
+                <div class="result-val" id="res-area">—</div>
+              </div>
+              <div class="result-field">
+                <div class="result-label">ოთახები</div>
+                <div class="result-val" id="res-rooms">—</div>
+              </div>
+              <div class="result-field">
+                <div class="result-label">სართული</div>
+                <div class="result-val" id="res-floor">—</div>
+              </div>
+              <div class="result-field">
+                <div class="result-label">ტელეფონი</div>
+                <div class="result-val" id="res-phone">—</div>
+              </div>
+            </div>
+            <div class="result-actions">
+              <button class="btn btn-accent" id="save-btn" onclick="saveCurrentResult()">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="width:14px;height:14px"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+                კოლექციაში შენახვა
+              </button>
+              <a id="res-link" href="#" target="_blank" class="btn btn-ghost">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:14px;height:14px"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+                გვერდის გახსნა
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- SCRAPER TAB -->
+      <div id="tab-scraper" style="display:none">
+        <div class="scraper-panel">
+          <div class="s-label">egari სქრეიფერი</div>
+          <div class="scraper-title">ნამდვილი მონაცემები — Backend-ის მეშვეობით</div>
+          <p class="scraper-sub">egari backend Node.js-ით ასქრეიფავს მითითებულ გვერდს. CORS არ ეხება — სქრეიფინგი სერვერ-მხარეზე.</p>
+          <div class="url-input-wrap">
+            <input type="url" id="scrape-url" placeholder="https://myhome.ge/ka/listing/... ან https://ss.ge/...">
+            <button class="btn btn-accent" id="scrape-btn" onclick="doScrape('scraper')">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="width:14px;height:14px"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+              სქრეიფი
+            </button>
+          </div>
+
+          <div id="scraper-info" style="margin-top:14px;font-size:12px;color:var(--muted)">
+            💡 backend მუშაობს: <code style="color:var(--text2)">cd backend && node server.js</code>
+          </div>
+
+          <div class="result-card" id="scraper-result">
+            <img class="result-photo" id="sres-photo" src="" alt="ფოტო">
+            <div class="result-url" id="sres-url"></div>
+            <div class="result-grid">
+              <div class="result-field" style="grid-column:span 2">
+                <div class="result-label">ფასი</div>
+                <div class="result-val price" id="sres-price">—</div>
+              </div>
+              <div class="result-field" style="grid-column:span 2">
+                <div class="result-label">მისამართი / სათაური</div>
+                <div class="result-val" id="sres-address">—</div>
+              </div>
+              <div class="result-field">
+                <div class="result-label">ფართი</div>
+                <div class="result-val" id="sres-area">—</div>
+              </div>
+              <div class="result-field">
+                <div class="result-label">ოთახები</div>
+                <div class="result-val" id="sres-rooms">—</div>
+              </div>
+              <div class="result-field">
+                <div class="result-label">სართული</div>
+                <div class="result-val" id="sres-floor">—</div>
+              </div>
+              <div class="result-field">
+                <div class="result-label">ტელეფონი</div>
+                <div class="result-val" id="sres-phone">—</div>
+              </div>
+              <div class="result-field">
+                <div class="result-label">საიტი</div>
+                <div class="result-val" id="sres-source">—</div>
+              </div>
+            </div>
+            <div class="result-actions">
+              <button class="btn btn-accent" onclick="saveScraperResult()">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="width:14px;height:14px"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/></svg>
+                კოლექციაში შენახვა
+              </button>
+              <a id="sres-link" href="#" target="_blank" class="btn btn-ghost">გვერდის გახსნა ↗</a>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- LISTINGS TAB -->
+      <div id="tab-listings" style="display:none">
+        <div class="listings-panel">
+          <div class="listings-hd">
+            <div class="listings-hd-left">
+              <h3 style="font-family:'Syne',sans-serif;font-weight:700;font-size:15px">ჩემი კოლექცია</h3>
+              <span class="badge badge-muted" id="listings-count">0</span>
+            </div>
+            <div class="listings-hd-right">
+              <input type="text" class="search-input" id="search-inp" placeholder="ძიება..." oninput="filterListings(this.value)">
+              <button class="btn btn-accent btn-sm" onclick="doExport()">↓ Excel</button>
+              <button class="btn btn-danger btn-sm" onclick="clearAll()">ყველის გასუფთავება</button>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>ფასი</th>
+                  <th>მისამართი</th>
+                  <th>ფართი</th>
+                  <th>ოთ.</th>
+                  <th>სართ.</th>
+                  <th>ტელ.</th>
+                  <th>საიტი</th>
+                  <th>თარიღი</th>
+                  <th></th>
+                </tr>
+              </thead>
+              <tbody id="listings-body">
+                <tr><td colspan="10"><div class="empty-state"><div class="es-icon">🏠</div><p>კოლექცია ცარიელია. ასქრეიფე პირველი განცხადება!</p></div></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- PAYMENT TAB -->
+      <div id="tab-payment" style="display:none">
+        <div style="max-width:700px">
+          <div class="s-label">გადახდა</div>
+          <h2 style="font-family:'Syne',sans-serif;font-weight:900;font-size:28px;letter-spacing:-.04em;margin-bottom:8px">Pro ტარიფის <em style="color:var(--accent)">გააქტიურება</em></h2>
+          <p style="color:var(--text2);font-size:14px;margin-bottom:28px">14 დღიანი ტრაიელის შემდეგ ₾29/თვე</p>
+
+          <!-- Plan select -->
+          <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px;margin-bottom:28px">
+            <div class="plan-sel active" data-plan="pro" onclick="selectPlan('pro',this)">
+              <div style="font-family:'Syne',sans-serif;font-weight:900;font-size:16px;margin-bottom:4px">Pro</div>
+              <div style="font-size:22px;font-weight:900;font-family:'Syne',sans-serif;color:var(--accent)">₾29</div>
+              <div style="font-size:11px;color:var(--text2)">/თვე</div>
+            </div>
+            <div class="plan-sel" data-plan="pro_annual" onclick="selectPlan('pro_annual',this)">
+              <div style="font-family:'Syne',sans-serif;font-weight:900;font-size:16px;margin-bottom:4px">Pro წლიური</div>
+              <div style="font-size:22px;font-weight:900;font-family:'Syne',sans-serif;color:var(--accent)">₾249</div>
+              <div style="font-size:11px;color:var(--green)">29% ფასდაკლება</div>
+            </div>
+            <div class="plan-sel" data-plan="business" onclick="selectPlan('business',this)">
+              <div style="font-family:'Syne',sans-serif;font-weight:900;font-size:16px;margin-bottom:4px">Business</div>
+              <div style="font-size:22px;font-weight:900;font-family:'Syne',sans-serif;color:var(--accent)">₾89</div>
+              <div style="font-size:11px;color:var(--text2)">/თვე</div>
+            </div>
+          </div>
+
+          <!-- Payment form -->
+          <div class="card" style="padding:28px">
+            <div style="display:flex;align-items:center;gap:10px;margin-bottom:24px">
+              <svg viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2" style="width:20px;height:20px"><rect x="1" y="4" width="22" height="16" rx="2" ry="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>
+              <span style="font-family:'Syne',sans-serif;font-weight:700">ბარათის მონაცემები</span>
+              <div style="margin-left:auto;display:flex;gap:6px">
+                <span style="background:var(--surface2);border:1px solid var(--border);border-radius:5px;padding:2px 8px;font-size:11px;color:var(--muted2)">VISA</span>
+                <span style="background:var(--surface2);border:1px solid var(--border);border-radius:5px;padding:2px 8px;font-size:11px;color:var(--muted2)">MC</span>
+              </div>
+            </div>
+
+            <div class="field">
+              <label>ბარათის ნომერი</label>
+              <input type="text" id="card-num" placeholder="1234 5678 9012 3456" maxlength="19" oninput="fmtCard(this)">
+            </div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px">
+              <div class="field">
+                <label>ვადა</label>
+                <input type="text" id="card-exp" placeholder="MM/YY" maxlength="5" oninput="fmtExp(this)">
+              </div>
+              <div class="field">
+                <label>CVV</label>
+                <input type="password" id="card-cvv" placeholder="•••" maxlength="4">
+              </div>
+            </div>
+            <div class="field">
+              <label>ბარათზე სახელი</label>
+              <input type="text" id="card-name" placeholder="GIORGI MAIASHVILI">
+            </div>
+
+            <div id="pay-err" style="display:none;background:rgba(239,68,68,.08);border:1px solid rgba(239,68,68,.18);border-radius:10px;padding:12px;font-size:13px;color:var(--red);margin-bottom:14px"></div>
+            <div id="pay-ok" style="display:none;background:rgba(34,197,94,.08);border:1px solid rgba(34,197,94,.18);border-radius:10px;padding:12px;font-size:13px;color:var(--green);margin-bottom:14px"></div>
+
+            <button class="btn btn-accent btn-full btn-lg" id="pay-btn" onclick="doPayment()">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="width:15px;height:15px"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+              <span id="pay-label">გადახდა →</span>
+            </button>
+            <p style="font-size:11.5px;color:var(--muted);text-align:center;margin-top:10px">
+              🔒 დემო — ნამდვილი ტრანზაქცია არ ხდება. Production-ში: BOG / TBC / Stripe
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <!-- PROFILE TAB -->
+      <div id="tab-profile" style="display:none">
+        <div style="max-width:500px">
+          <div class="s-label">პროფილი</div>
+          <h2 style="font-family:'Syne',sans-serif;font-weight:900;font-size:26px;letter-spacing:-.04em;margin-bottom:24px">ანგარიშის <em style="color:var(--accent)">პარამეტრები</em></h2>
+          <div class="card" style="padding:28px;margin-bottom:20px">
+            <div style="display:flex;align-items:center;gap:16px;margin-bottom:24px">
+              <div style="width:56px;height:56px;border-radius:50%;background:linear-gradient(135deg,var(--accent),#4070ff);display:flex;align-items:center;justify-content:center;font-weight:900;font-size:22px;color:#07090e" id="profile-av">?</div>
+              <div>
+                <div style="font-family:'Syne',sans-serif;font-weight:800;font-size:18px" id="profile-name">—</div>
+                <div style="font-size:13px;color:var(--text2)" id="profile-email">—</div>
+                <div style="margin-top:4px" id="profile-plan-badge"></div>
+              </div>
+            </div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+              <div style="background:var(--surface2);border-radius:12px;padding:14px">
+                <div style="font-size:11px;color:var(--muted);margin-bottom:4px">ტარიფი</div>
+                <div style="font-weight:700;color:var(--accent)" id="profile-plan-txt">—</div>
+              </div>
+              <div style="background:var(--surface2);border-radius:12px;padding:14px">
+                <div style="font-size:11px;color:var(--muted);margin-bottom:4px">ექსპორტები</div>
+                <div style="font-weight:700" id="profile-exports">0</div>
+              </div>
+            </div>
+          </div>
+          <div class="card" style="padding:20px">
+            <div style="font-family:'Syne',sans-serif;font-weight:700;margin-bottom:16px">egari Extension</div>
+            <p style="font-size:13px;color:var(--text2);margin-bottom:16px;line-height:1.6">Chrome გაფართოება Akaki Gogokhia-სგან. ბრაუზერში სქრეიფი — ვებ პლატფორმის ორიგინალი ვერსია.</p>
+            <a href="https://chromewebstore.google.com/detail/egari/cdpfhkcieanmdhaphnbakeefajlfpapa" target="_blank" class="btn btn-outline">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:14px;height:14px"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+              Chrome Web Store-ში გახსნა
+            </a>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- Plan selector styles -->
+<style>
+.plan-sel { background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:18px;cursor:pointer;transition:all .18s;text-align:center; }
+.plan-sel:hover { border-color:var(--border2); }
+.plan-sel.active { border-color:rgba(198,255,0,.4);background:var(--accent-dim); }
+</style>
+
+<script src="egari-core.js"></script>
+<script>
+// ── Init ─────────────────────────────────────────────────────
+let currentUser = null;
+let allListings = [];
+let currentResult = null;
+let scraperResult = null;
+let selectedPlan = 'pro';
+
+async function init() {
+  if (!Auth.requireAuth()) return;
+  currentUser = Auth.getUser();
+  renderUserInfo();
+  await UI.initBackendStatus();
+  await loadListings();
+  updateStats();
+  // Show trial banner if applicable
+  const days = Auth.getTrialDaysLeft();
+  if (days > 0 && days <= 14) {
+    document.getElementById('trial-banner').style.display = 'flex';
+    document.getElementById('trial-days').textContent = days;
+  }
+}
+
+function renderUserInfo() {
+  if (!currentUser) return;
+  const name = [currentUser.firstName, currentUser.lastName].filter(Boolean).join(' ') || currentUser.email;
+  const initial = name.charAt(0).toUpperCase();
+  document.getElementById('user-av').textContent = initial;
+  document.getElementById('user-name').textContent = name;
+  document.getElementById('user-plan').textContent = currentUser.plan === 'pro_trial' ? '🎯 Pro ტრაიელი' : currentUser.plan || 'Free';
+  document.getElementById('profile-av').textContent = initial;
+  document.getElementById('profile-name').textContent = name;
+  document.getElementById('profile-email').textContent = currentUser.email;
+  document.getElementById('profile-plan-txt').textContent = currentUser.plan === 'pro_trial' ? 'Pro Trial' : currentUser.plan || 'Free';
+  document.getElementById('profile-exports').textContent = currentUser.exports || 0;
+  document.getElementById('stat-exports').textContent = currentUser.exports || 0;
+  document.getElementById('stat-trial').textContent = Auth.getTrialDaysLeft();
+  const planBadge = document.getElementById('profile-plan-badge');
+  planBadge.innerHTML = `<span class="badge ${currentUser.plan === 'pro_trial' ? 'badge-accent' : 'badge-muted'}">${currentUser.plan === 'pro_trial' ? 'Pro Trial' : currentUser.plan || 'Free'}</span>`;
+}
+
+async function loadListings() {
+  allListings = await Listings.getAll();
+  renderListings(allListings);
+  updateStats();
+}
+
+function updateStats() {
+  document.getElementById('stat-total').textContent = allListings.length;
+  const sources = new Set(allListings.map(l => l.source).filter(Boolean));
+  document.getElementById('stat-sources').textContent = sources.size || (allListings.length ? 1 : 0);
+  document.getElementById('listings-count').textContent = allListings.length;
+}
+
+function renderListings(list) {
+  const tbody = document.getElementById('listings-body');
+  if (!list.length) {
+    tbody.innerHTML = `<tr><td colspan="10"><div class="empty-state"><div class="es-icon">🏠</div><p>კოლექცია ცარიელია.<br>ასქრეიფე პირველი განცხადება!</p></div></td></tr>`;
+    return;
+  }
+  tbody.innerHTML = list.map((l, i) => `
+    <tr>
+      <td style="color:var(--muted);font-size:12px">${i+1}</td>
+      <td class="td-price">${l.price || '—'}</td>
+      <td style="max-width:220px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${l.address || '—'}</td>
+      <td>${l.area || '—'}</td>
+      <td>${l.rooms || '—'}</td>
+      <td>${l.floor || '—'}</td>
+      <td style="font-size:12px">${l.phone || '—'}</td>
+      <td><span class="badge ${l.source?.includes('myhome') ? 'badge-blue' : 'badge-muted'}" style="font-size:10px">${l.source || '—'}</span></td>
+      <td style="font-size:11px;color:var(--muted)">${l.savedAt || '—'}</td>
+      <td>
+        <div class="td-actions">
+          <a href="${l.url}" target="_blank" class="btn-icon btn" title="გახსნა">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+          </a>
+          <button class="btn-icon btn" onclick="removeListing('${l.id}')" title="წაშლა">
+            <svg viewBox="0 0 24 24" fill="none" stroke="var(--red)" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>
+          </button>
+        </div>
+      </td>
+    </tr>`).join('');
+}
+
+function filterListings(q) {
+  const term = q.toLowerCase();
+  const filtered = allListings.filter(l =>
+    (l.address||'').toLowerCase().includes(term) ||
+    (l.price||'').toLowerCase().includes(term) ||
+    (l.source||'').toLowerCase().includes(term) ||
+    (l.phone||'').toLowerCase().includes(term)
+  );
+  renderListings(filtered);
+}
+
+// ── Tab management ────────────────────────────────────────────
+const TAB_TITLES = { home:'Dashboard', scraper:'სქრეიფერი', listings:'ჩემი კოლექცია', payment:'გადახდა', profile:'პროფილი' };
+function showTab(name) {
+  ['home','scraper','listings','payment','profile'].forEach(t => {
+    document.getElementById('tab-' + t).style.display = t === name ? 'block' : 'none';
+    document.querySelectorAll('.nav-item').forEach(el => {
+      if (el.getAttribute('onclick') === `showTab('${t}')`) el.classList.toggle('active', t === name);
+    });
+  });
+  document.getElementById('tab-title').textContent = TAB_TITLES[name] || name;
+  if (name === 'listings') loadListings();
+}
+
+// ── Scraping ──────────────────────────────────────────────────
+async function doQuickScrape() {
+  const url = document.getElementById('quick-url').value.trim();
+  if (!url) { UI.toast('ბმული სავალდებულოა', 'error'); return; }
+  const btn = document.getElementById('quick-btn');
+  UI.loading(btn, true, 'სქრეიფავს...');
+  const res = await Listings.scrape(url);
+  UI.loading(btn, false);
+  if (!res.ok) { UI.toast(res.error, 'error'); return; }
+  currentResult = res.data;
+  fillResult('res', res.data);
+  document.getElementById('quick-result').classList.add('show');
+}
+
+async function doScrape(prefix) {
+  const url = document.getElementById('scrape-url').value.trim();
+  if (!url) { UI.toast('ბმული სავალდებულოა', 'error'); return; }
+  const btn = document.getElementById('scrape-btn');
+  UI.loading(btn, true, 'სქრეიფავს...');
+  const res = await Listings.scrape(url);
+  UI.loading(btn, false);
+  if (!res.ok) { UI.toast(res.error, 'error'); return; }
+  scraperResult = res.data;
+  fillResult('sres', res.data);
+  document.getElementById('scraper-result').classList.add('show');
+}
+
+function fillResult(prefix, data) {
+  document.getElementById(prefix + '-price').textContent = data.price || '—';
+  document.getElementById(prefix + '-address').textContent = data.address || '—';
+  document.getElementById(prefix + '-area').textContent = data.area || '—';
+  document.getElementById(prefix + '-rooms').textContent = data.rooms || '—';
+  document.getElementById(prefix + '-floor').textContent = data.floor || '—';
+  document.getElementById(prefix + '-phone').textContent = data.phone || '—';
+  document.getElementById(prefix + '-url').textContent = data.url;
+  document.getElementById(prefix + '-link').href = data.url;
+  if (prefix === 'sres') {
+    document.getElementById('sres-source').textContent = data.source || '—';
+  }
+  const photo = document.getElementById(prefix + '-photo');
+  if (data.photo) { photo.src = data.photo; photo.classList.add('show'); }
+  else photo.classList.remove('show');
+}
+
+async function saveCurrentResult() {
+  if (!currentResult) return;
+  const res = await Listings.add(currentResult);
+  if (res.ok) {
+    UI.toast('განცხადება შენახულია! 🎉', 'success');
+    await loadListings();
+  } else {
+    UI.toast(res.error, 'error');
+  }
+}
+
+async function saveScraperResult() {
+  if (!scraperResult) return;
+  const res = await Listings.add(scraperResult);
+  if (res.ok) {
+    UI.toast('განცხადება შენახულია! 🎉', 'success');
+    await loadListings();
+  } else {
+    UI.toast(res.error, 'error');
+  }
+}
+
+async function removeListing(id) {
+  const res = await Listings.remove(id);
+  if (res.ok) {
+    await loadListings();
+    UI.toast('წაიშალა', 'info');
+  }
+}
+
+async function clearAll() {
+  if (!confirm('ნამდვილად გინდა ყველა განცხადების წაშლა?')) return;
+  localStorage.removeItem('egari_listings_cache');
+  await loadListings();
+  UI.toast('კოლექცია გასუფთავდა', 'info');
+}
+
+function doExport() {
+  if (!allListings.length) { UI.toast('კოლექცია ცარიელია', 'error'); return; }
+  const ok = XLSX.exportListings(allListings);
+  if (ok) {
+    UI.toast(`✓ ${allListings.length} განცხადება ექსპორტირდა!`, 'success');
+    currentUser = Auth.getUser();
+    if (currentUser) {
+      currentUser.exports = (currentUser.exports || 0) + 1;
+      document.getElementById('stat-exports').textContent = currentUser.exports;
+    }
+  }
+}
+
+// ── Payment ───────────────────────────────────────────────────
+function selectPlan(plan, el) {
+  selectedPlan = plan;
+  document.querySelectorAll('.plan-sel').forEach(e => e.classList.remove('active'));
+  el.classList.add('active');
+  const prices = { pro:'₾29', pro_annual:'₾249', business:'₾89' };
+  document.getElementById('pay-label').textContent = `გადახდა ${prices[plan] || ''} →`;
+}
+
+function fmtCard(inp) {
+  let v = inp.value.replace(/\D/g,'').slice(0,16);
+  inp.value = v.match(/.{1,4}/g)?.join(' ') || v;
+}
+function fmtExp(inp) {
+  let v = inp.value.replace(/\D/g,'');
+  if (v.length > 2) v = v.slice(0,2) + '/' + v.slice(2,4);
+  inp.value = v;
+}
+
+async function doPayment() {
+  const cardNum = document.getElementById('card-num').value.replace(/\s/g,'');
+  const expiry = document.getElementById('card-exp').value;
+  const cvv = document.getElementById('card-cvv').value;
+  const errEl = document.getElementById('pay-err');
+  const okEl = document.getElementById('pay-ok');
+  const btn = document.getElementById('pay-btn');
+
+  errEl.style.display = 'none';
+  okEl.style.display = 'none';
+
+  if (cardNum.length < 16) { errEl.textContent='ბარათის ნომერი არასწორია';errEl.style.display='block';return; }
+  if (!expiry.match(/^\d{2}\/\d{2}$/)) { errEl.textContent='ვადა არასწორია (MM/YY)';errEl.style.display='block';return; }
+  if (cvv.length < 3) { errEl.textContent='CVV არასწორია';errEl.style.display='block';return; }
+
+  UI.loading(btn, true, 'მიმდინარეობს...');
+  
+  // Call backend checkout (demo)
+  const res = await API.post('/api/checkout', { plan: selectedPlan, cardNumber: cardNum, expiry, cvv }, true);
+  
+  UI.loading(btn, false);
+  
+  // Demo always succeeds
+  okEl.textContent = '✓ გადახდა წარმატებით! (' + selectedPlan + ') — დემო რეჟიმი';
+  okEl.style.display = 'block';
+  UI.toast('გადახდა წარმატებული! 🎉', 'success');
+  
+  // Clear form
+  document.getElementById('card-num').value = '';
+  document.getElementById('card-exp').value = '';
+  document.getElementById('card-cvv').value = '';
+}
+
+// ── Enter key in scraper ──────────────────────────────────────
+document.addEventListener('DOMContentLoaded', () => {
+  document.getElementById('quick-url')?.addEventListener('keydown', e => { if(e.key==='Enter') doQuickScrape(); });
+  document.getElementById('scrape-url')?.addEventListener('keydown', e => { if(e.key==='Enter') doScrape('scraper'); });
+  init();
+});
+</script>
+</body>
+</html>

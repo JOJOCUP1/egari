@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="ka">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>egari — შესვლა</title>
+<link rel="stylesheet" href="egari.css">
+<style>
+.auth-page { min-height:100vh;display:flex;align-items:center;justify-content:center;padding:80px 20px; }
+.auth-wrap { display:grid;grid-template-columns:1fr 1fr;max-width:900px;width:100%;background:var(--surface);border:1px solid var(--border2);border-radius:28px;overflow:hidden; }
+.auth-left { padding:52px 48px;display:flex;flex-direction:column;justify-content:center; }
+.auth-right { background:linear-gradient(135deg,rgba(198,255,0,.05) 0%,rgba(64,112,255,.07) 100%);border-left:1px solid var(--border);padding:52px 40px;display:flex;flex-direction:column;justify-content:center;position:relative;overflow:hidden; }
+.auth-right::before { content:'';position:absolute;top:-80px;right:-80px;width:300px;height:300px;background:radial-gradient(circle,rgba(198,255,0,.08) 0%,transparent 70%);pointer-events:none; }
+.auth-logo { display:flex;align-items:center;gap:10px;margin-bottom:40px;text-decoration:none;color:var(--text); }
+.auth-title { font-family:'Syne',sans-serif;font-weight:900;font-size:30px;letter-spacing:-.04em;margin-bottom:6px; }
+.auth-sub { font-size:14px;color:var(--text2);margin-bottom:32px; }
+.demo-box { background:var(--accent-dim);border:1px solid rgba(198,255,0,.2);border-radius:14px;padding:16px 18px;margin-bottom:28px; }
+.demo-box-title { font-size:11px;font-weight:700;color:var(--accent);letter-spacing:.08em;text-transform:uppercase;margin-bottom:10px; }
+.demo-row { display:flex;align-items:center;justify-content:space-between;margin-bottom:6px; }
+.demo-row:last-child { margin:0; }
+.demo-label { font-size:12px;color:var(--text2); }
+.demo-val { font-size:12.5px;font-weight:600;color:var(--text);font-family:monospace;background:var(--surface3);padding:3px 10px;border-radius:6px;cursor:pointer; }
+.demo-val:hover { background:var(--border2); }
+.fill-btn { font-size:11px;color:var(--accent);text-decoration:none;cursor:pointer;border:none;background:none;font-family:inherit;margin-top:8px; }
+.fill-btn:hover { text-decoration:underline; }
+.auth-side-feat { display:flex;align-items:flex-start;gap:12px;margin-bottom:20px; }
+.auth-side-icon { width:36px;height:36px;border-radius:10px;background:var(--accent-dim);display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:16px; }
+.auth-side-text { font-size:13px;color:var(--text2);line-height:1.5; }
+.auth-side-text strong { color:var(--text);display:block;margin-bottom:2px; }
+.form-footer { margin-top:20px;text-align:center;font-size:13px;color:var(--text2); }
+.form-footer a { color:var(--accent);text-decoration:none; }
+.form-footer a:hover { text-decoration:underline; }
+.err-box { background:rgba(239,68,68,.08);border:1px solid rgba(239,68,68,.18);border-radius:10px;padding:12px 16px;font-size:13px;color:var(--red);margin-bottom:16px;display:none; }
+.err-box.show { display:block; }
+.pw-wrap { position:relative; }
+.pw-wrap input { padding-right:44px; }
+.pw-toggle { position:absolute;right:12px;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;color:var(--muted);padding:4px; }
+.pw-toggle:hover { color:var(--text2); }
+@media (max-width:680px) {
+  .auth-wrap { grid-template-columns:1fr; }
+  .auth-right { display:none; }
+  .auth-left { padding:36px 28px; }
+}
+</style>
+</head>
+<body>
+
+<div class="auth-page">
+  <div class="orb orb-green" style="width:600px;height:600px;position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);z-index:0;pointer-events:none;"></div>
+  
+  <div class="auth-wrap" style="position:relative;z-index:1">
+    <!-- Left: Form -->
+    <div class="auth-left">
+      <a href="index.html" class="auth-logo">
+        <div class="logo-icon" style="width:32px;height:32px;border-radius:9px;background:linear-gradient(135deg,var(--accent),#8fff00);display:flex;align-items:center;justify-content:center">
+          <svg viewBox="0 0 24 24" fill="none" stroke="#07090e" stroke-width="2.5" style="width:16px;height:16px">
+            <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/>
+          </svg>
+        </div>
+        <span style="font-family:'Syne',sans-serif;font-weight:900;font-size:18px"><em style="color:var(--accent);font-style:normal">egari</em></span>
+      </a>
+
+      <div class="auth-title">კეთილი მობრძანება</div>
+      <p class="auth-sub">შედი შენს egari ანგარიშში</p>
+
+      <!-- Demo credentials -->
+      <div class="demo-box">
+        <div class="demo-box-title">🔑 სატესტო ანგარიში</div>
+        <div class="demo-row">
+          <div class="demo-label">Email:</div>
+          <div class="demo-val" onclick="navigator.clipboard.writeText('demo@egari.ge').then(()=>UI.toast('კოპირდა!','info'))">demo@egari.ge</div>
+        </div>
+        <div class="demo-row">
+          <div class="demo-label">პაროლი:</div>
+          <div class="demo-val" onclick="navigator.clipboard.writeText('demo1234').then(()=>UI.toast('კოპირდა!','info'))">demo1234</div>
+        </div>
+        <button class="fill-btn" onclick="fillDemo()">↙ ავტომატურად შევსება</button>
+      </div>
+
+      <!-- Error -->
+      <div class="err-box" id="err-box"></div>
+
+      <!-- Form -->
+      <div class="field">
+        <label>Email</label>
+        <input type="email" id="email" placeholder="შენი email" autocomplete="email">
+      </div>
+      <div class="field">
+        <label>პაროლი</label>
+        <div class="pw-wrap">
+          <input type="password" id="password" placeholder="••••••••" autocomplete="current-password" id="pw">
+          <button class="pw-toggle" onclick="togglePw()" type="button">
+            <svg id="pw-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:16px;height:16px">
+              <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <button class="btn btn-accent btn-full btn-lg" id="login-btn" onclick="doLogin()">
+        შესვლა
+      </button>
+
+      <div id="offline-note" style="display:none;margin-top:12px;font-size:12px;color:var(--amber);text-align:center">
+        ⚠️ ოფლაინ რეჟიმი — backend გამორთულია
+      </div>
+
+      <div class="form-footer">
+        ანგარიში არ გაქვს? <a href="register.html">დარეგისტრირდი</a>
+      </div>
+    </div>
+
+    <!-- Right: Features -->
+    <div class="auth-right">
+      <div class="s-label" style="margin-bottom:24px">egari ვებ პლატფორმა</div>
+      <div class="auth-side-feat">
+        <div class="auth-side-icon">🔍</div>
+        <div class="auth-side-text">
+          <strong>რეალური სქრეიფინგი</strong>
+          backend ასქრეიფავს myhome.ge & ss.ge-ს პირდაპირ
+        </div>
+      </div>
+      <div class="auth-side-feat">
+        <div class="auth-side-icon">📊</div>
+        <div class="auth-side-text">
+          <strong>Excel ექსპორტი</strong>
+          egari extension-ის მთავარი ფუნქცია — ახლა ვებ-ში
+        </div>
+      </div>
+      <div class="auth-side-feat">
+        <div class="auth-side-icon">⚡</div>
+        <div class="auth-side-text">
+          <strong>სწრაფი & საიმედო</strong>
+          Node.js backend, ოფლაინ fallback
+        </div>
+      </div>
+      <div class="auth-side-feat">
+        <div class="auth-side-icon">🔒</div>
+        <div class="auth-side-text">
+          <strong>პირადი კოლექცია</strong>
+          შეინახე, სორტირე, ექსპორტი
+        </div>
+      </div>
+
+      <div style="margin-top:auto;padding-top:32px">
+        <a href="https://chromewebstore.google.com/detail/egari/cdpfhkcieanmdhaphnbakeefajlfpapa" target="_blank" style="display:flex;align-items:center;gap:8px;font-size:12px;color:var(--muted);text-decoration:none;">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:14px;height:14px"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+          Chrome Extension-ის გადმოტვირთვა
+        </a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="egari-core.js"></script>
+<script>
+Auth.requireGuest();
+
+function fillDemo() {
+  document.getElementById('email').value = 'demo@egari.ge';
+  document.getElementById('password').value = 'demo1234';
+  UI.toast('შევსება დასრულდა!', 'success');
+}
+
+function togglePw() {
+  const pw = document.getElementById('password');
+  const icon = document.getElementById('pw-icon');
+  if (pw.type === 'password') {
+    pw.type = 'text';
+    icon.innerHTML = '<path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/>';
+  } else {
+    pw.type = 'password';
+    icon.innerHTML = '<path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/>';
+  }
+}
+
+document.addEventListener('keydown', e => { if (e.key === 'Enter') doLogin(); });
+
+async function doLogin() {
+  const email = document.getElementById('email').value.trim();
+  const password = document.getElementById('password').value;
+  const errBox = document.getElementById('err-box');
+  const btn = document.getElementById('login-btn');
+
+  if (!email || !password) {
+    errBox.textContent = 'Email და პაროლი სავალდებულოა';
+    errBox.classList.add('show');
+    return;
+  }
+  errBox.classList.remove('show');
+  UI.loading(btn, true, 'შესვლა...');
+
+  const res = await Auth.login(email, password);
+
+  UI.loading(btn, false);
+
+  if (!res.ok) {
+    errBox.textContent = res.error || 'შეცდომა';
+    errBox.classList.add('show');
+    return;
+  }
+
+  if (res.offline) {
+    document.getElementById('offline-note').style.display = 'block';
+  }
+
+  UI.toast('კეთილი მობრძანება! 🎉', 'success');
+  setTimeout(() => window.location.href = 'dashboard.html', 800);
+}
+</script>
+</body>
+</html>
